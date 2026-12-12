@@ -1,0 +1,23 @@
+{
+  "name": "lele",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline iPhone <-> Windows file transfer over the local network.",
+  "workspaces": [
+    "packages/shared",
+    "apps/windows-server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @lele/windows-server",
+    "dev:web": "npm run dev -w @lele/web",
+    "build": "npm run build -w @lele/web && npm run build -w @lele/windows-server",
+    "start": "npm run start -w @lele/windows-server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "npm run e2e -w @lele/windows-server"
+  }
+}

@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Restrained palette: neutral surfaces, one accent (AirDrop blue), semantic green/amber/red.
+ * System fonts only: Lele must work with no internet, so nothing is fetched from a font CDN.
+ */
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+
+  --color-canvas: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-raised: #fbfbfa;
+  --color-line: #e7e6e2;
+  --color-line-strong: #d6d5d0;
+  --color-ink: #17171a;
+  --color-ink-2: #55555c;
+  --color-ink-3: #8a8a91;
+  --color-accent: #0a7cff;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e8f2ff;
+  --color-ok: #1f9d55;
+  --color-ok-soft: #e6f6ec;
+  --color-warn: #b7791f;
+  --color-warn-soft: #fdf4e3;
+  --color-bad: #d93a3a;
+  --color-bad-soft: #fdeceb;
+
+  --radius-card: 18px;
+  --shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 4px 16px -6px rgb(16 16 20 / 0.08);
+  --shadow-pop: 0 2px 4px rgb(16 16 20 / 0.05), 0 18px 48px -12px rgb(16 16 20 / 0.22);
+}
+
+.dark {
+  --color-canvas: #0f0f11;
+  --color-surface: #18181b;
+  --color-raised: #1e1e22;
+  --color-line: #2a2a2f;
+  --color-line-strong: #3a3a40;
+  --color-ink: #f2f2f4;
+  --color-ink-2: #b4b4bc;
+  --color-ink-3: #7c7c85;
+  --color-accent: #3b95ff;
+  --color-accent-soft: #14253d;
+  --color-ok: #3fbf74;
+  --color-ok-soft: #13291d;
+  --color-warn: #e0a43c;
+  --color-warn-soft: #2d2412;
+  --color-bad: #f0605d;
+  --color-bad-soft: #321717;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 56px -12px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tabular numbers keep progress, speed and size readouts from jittering. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.qr svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.qr svg path[fill='#ffffff'],
+.qr svg path[fill='#fff'] {
+  fill: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
