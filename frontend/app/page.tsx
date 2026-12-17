@@ -1,11 +1,19 @@
 import { site } from '@/lib/site';
 
+// Set in frontend/.env. The link is hidden when it is empty.
+const coffeeUrl = process.env.NEXT_PUBLIC_BUYMEACOFFEE_URL?.trim();
+
 export default function Home() {
   return (
     <main>
       <header className="brand">
         <span className="glyph" aria-hidden="true">{site.glyph}</span>
         <strong>{site.name}</strong>
+        {coffeeUrl && (
+          <a className="coffee" href={coffeeUrl} target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">☕</span> Buy me a coffee
+          </a>
+        )}
       </header>
 
       <section className="hero">
