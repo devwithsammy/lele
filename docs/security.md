@@ -21,7 +21,7 @@ Lele lets another device write files to this PC and fetch files from it, so it i
 
 **Device tokens.** 32 random bytes, handed to the phone exactly once, stored only as SHA-256 on the PC. They expire after `deviceSessionHours` (default 12) of inactivity, and revoking a device deletes its token. The phone keeps its token in `localStorage` for that origin.
 
-**Download tickets.** Safari's native downloads cannot send headers, so the phone first exchanges its bearer token for a 5-minute ticket bound to one file and one device and puts that in the download URL. Long-lived tokens never appear in URLs.
+**Download tickets.** Safari's native downloads cannot send headers, so the phone first exchanges its bearer token for a 5-minute ticket bound to one file and one device and puts that in the download URL. Long-lived tokens never appear in URLs. Removing a phone stops its tickets from starting any new download.
 
 **Rate limits.** Global 1200 requests/min per IP (a 2 GB file is ~256 chunk requests), pairing verify 10/min, status polling 120/min.
 
@@ -42,7 +42,7 @@ Lele lets another device write files to this PC and fetch files from it, so it i
 
 ## Plain HTTP on the LAN, and the HTTPS option
 
-By default Lele uses `http://`, because Safari will only accept a certificate for a LAN IP if it chains to a CA the iPhone trusts, which needs manual setup. On plain HTTP, someone who can capture traffic on the same network could see file contents and the device token. Mitigations: the pairing token is single-use, approval is required, device tokens expire and can be revoked, and the server is never reachable from outside the LAN. **Do not use Lele on untrusted networks** (cafés, hotels) without HTTPS; use a home network or a hotspot.
+By default Lele uses `http://`, because Safari will only accept a certificate for a LAN IP if it chains to a CA the iPhone trusts, which needs manual setup. On plain HTTP, someone who can capture traffic on the same network could see file contents and the device token. Mitigations: the pairing token is single-use, approval is required, device tokens expire and can be revoked, and the server is never reachable from outside the LAN. **Never expose Lele through a tunnel or reverse proxy** (ngrok, Cloudflare Tunnel): the request then arrives from loopback, which is what the host check trusts. **Do not use Lele on untrusted networks** (cafés, hotels) without HTTPS; use a home network or a hotspot.
 
 HTTPS mode (optional):
 1. Install [mkcert](https://github.com/FiloSottile/mkcert) on the PC, run `mkcert -install`, then `mkcert 192.168.1.20 localhost 127.0.0.1` (use your PC's LAN IP).
@@ -53,7 +53,7 @@ With HTTPS, the page is a secure context, so hashing uses native WebCrypto, whic
 
 ## Firewall
 
-On first start Windows asks whether `node.exe` may communicate on networks. Allow **Private** networks only. To add the rule yourself (PowerShell as Administrator):
+On first start Windows asks whether `node.exe` may communicate on networks. Allow **Private** networks only. That prompt allows everything Node.js runs, not just Lele. For a rule limited to Lele's port, add it yourself instead. If you clicked Cancel on the prompt, Windows adds block rules for `node.exe` that win over this one, so delete those in Windows Defender Firewall first. To add the rule (PowerShell as Administrator):
 
 ```powershell
 New-NetFirewallRule -DisplayName "Lele (TCP 8765)" -Direction Inbound -Protocol TCP `

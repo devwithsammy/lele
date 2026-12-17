@@ -54,7 +54,9 @@ export function fileRoutes(app: FastifyInstance, ctx: AppContext): void {
     async (req, reply) => {
       const { id } = transferParamsSchema.parse(req.params);
       const { ticket } = z.object({ ticket: z.string().min(16).max(64) }).parse(req.query);
-      if (!ctx.tickets.check(ticket, id)) throw forbidden('This download link has expired. Tap Save again.');
+      const issued = ctx.tickets.check(ticket, id);
+      // A removed phone's links stop working at once, not when the ticket runs out.
+      if (!issued || !ctx.devices.get(issued.deviceId)) throw forbidden('This download link has expired. Tap Save again.');
       const row = ctx.transfers.row(id);
       if (!downloadable(row.status) || !row.saved_path) throw gone('This file is no longer available.');
 

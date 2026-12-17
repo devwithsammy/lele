@@ -344,6 +344,15 @@ describe('PC -> phone transfers', () => {
     expect((await env.inject({ as: 'phone', url })).statusCode).toBe(403);
   });
 
+  it('removing a phone kills its download links at once', async () => {
+    const phone = await pairPhone(env);
+    const { complete } = await upload(env, 'host', 'x.txt', Buffer.from('hi'), { targetDeviceId: phone.deviceId });
+    const { url } = (await env.inject({ as: phone.token, method: 'POST', url: `/api/files/${complete.json().id}/ticket` })).json();
+    expect((await env.inject({ as: 'phone', url })).statusCode).toBe(200);
+    await env.inject({ as: 'host', method: 'DELETE', url: `/api/devices/${phone.deviceId}` });
+    expect((await env.inject({ as: 'phone', url })).statusCode).toBe(403);
+  });
+
   it('a phone cannot fetch a file meant for another phone', async () => {
     const a = await pairPhone(env, 'A');
     const b = await pairPhone(env, 'B');

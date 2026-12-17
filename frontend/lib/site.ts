@@ -32,6 +32,6 @@ export const site = {
   needs: [
     { title: 'A Windows PC', text: 'Windows 10 or 11, with Node.js 22.13 or newer.' },
     { title: 'An iPhone', text: 'Safari is all it needs. Keep it open while files are sending.' },
-    { title: 'The same network', text: 'Home Wi-Fi or a hotspot. It works without internet once installed.' },
+    { title: 'The same network', text: 'Use your home Wi-Fi or your own hotspot, not public Wi-Fi, because transfers are not encrypted. It works without internet once installed.' },
   ],
 };

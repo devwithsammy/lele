@@ -27,6 +27,12 @@ Lele opens at http://localhost:8765. Keep the black window open while you use it
 
 Phone can't connect? See [docs/setup.md](docs/setup.md).
 
+### Stay safe
+
+- **Use Lele only on networks you trust**, like your home Wi-Fi or your own hotspot. Transfers are not encrypted by default, so on public Wi-Fi (cafes, hotels, campuses) someone else could read your files. HTTPS is optional: see [docs/security.md](docs/security.md).
+- **Only click Allow for a phone you recognise.**
+- **Never put the app online** through ngrok, Cloudflare Tunnel or a hosted server. It is built for your own network only.
+
 ### From a terminal
 
 ```powershell
@@ -36,6 +42,10 @@ npm install
 npm run build
 npm start
 ```
+
+### Create a desktop shortcut
+
+Right-click `Start Lele.cmd`, then choose **Send to > Desktop (create shortcut)**. On Windows 11, click **Show more options** first. If you move the Lele folder, make a new shortcut.
 
 ## What's here
 
@@ -59,7 +69,7 @@ Honest limits (details in docs): default transport is plain HTTP on the LAN (opt
 
 ## Verified
 
-- `npm test`: 69 tests across shared and server: pairing and expiry, token handling, rate limits, authorization, chunk hashing and length checks, path traversal and reserved names, duplicate names, cancellation, resume, restart recovery, on-disk corruption detection, downloads with Range, WebSocket auth and presence, a socket cut mid-chunk.
+- `npm test`: 70 tests across shared and server: pairing and expiry, token handling, rate limits, authorization, chunk hashing and length checks, path traversal and reserved names, duplicate names, cancellation, resume, restart recovery, on-disk corruption detection, downloads with Range, WebSocket auth and presence, a socket cut mid-chunk.
 - `npm run e2e`: 2 GiB upload over real HTTP using the same client code as the browser, interrupted halfway and resumed, SHA-256 identical, process memory flat (~330 MiB for client and server together, independent of file size).
 - Browser flow checked in Chrome with an iPhone-sized viewport (pair, approve, send, receive, save). **Not yet checked on a real iPhone**: run the plan in [docs/setup.md](docs/setup.md).
 
