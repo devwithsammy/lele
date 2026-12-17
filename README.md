@@ -4,17 +4,38 @@
 
 Lele moves photos, videos and files between an iPhone and a Windows PC over your local network. Nothing to install on the iPhone: it uses Safari. Nothing leaves your network: the PC runs a small local server and the files go straight to it.
 
-## Quick start (Windows)
+## Download and run (Windows)
+
+You need a Windows 10 or 11 PC, an iPhone, and both on the same Wi-Fi or hotspot. Nothing to install on the iPhone.
+
+1. **Install Node.js** 22.13 or newer from [nodejs.org](https://nodejs.org) (the LTS version is fine). Skip this if you already have it.
+2. **Download Lele.** On this page, click the green **Code** button, then **Download ZIP**.
+3. **Unzip it.** Right-click the ZIP, choose **Extract All**, and open the extracted folder. Don't run Lele from inside the ZIP.
+4. **Double-click `Start Lele.cmd`.** The first start installs and builds Lele, so it needs internet and takes a few minutes. After that it starts quickly and works offline.
+5. If Windows Firewall asks about Node.js, allow it on **Private** networks.
+
+Windows may warn you about a file downloaded from the internet. If it does, choose **More info**, then **Run anyway**.
+
+Lele opens at http://localhost:8765. Keep the black window open while you use it, and close it (or press `Ctrl+C`) to stop.
+
+### Send your first file
+
+1. On the PC, click **Receive files**. A QR code appears.
+2. Scan it with the iPhone camera and tap the link.
+3. Tap **Connect** on the phone, then **Allow** on the PC.
+4. Pick photos, videos or files on the phone. They are saved to `Downloads\Lele`.
+
+Phone can't connect? See [docs/setup.md](docs/setup.md).
+
+### From a terminal
 
 ```powershell
+git clone https://github.com/devwithsammy/lele.git
+cd lele
 npm install
 npm run build
 npm start
 ```
-
-Or double-click `Start Lele.cmd`. Lele opens at http://localhost:8765. Click **Receive files**, scan the QR code with the iPhone camera, tap **Connect** on the phone and **Allow** on the PC. Then pick photos, videos or files on the phone.
-
-Needs Node.js 22.13+. Internet is only needed once, for `npm install`.
 
 ## What's here
 
