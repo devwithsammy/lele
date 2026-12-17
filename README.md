@@ -44,6 +44,6 @@ Honest limits (details in docs): default transport is plain HTTP on the LAN (opt
 
 ## Landing page
 
-`frontend/` is a static Next.js landing page. It is separate from the app and needs no API. To show the "Buy me a coffee" link, copy `.env.example` to `.env` and set `NEXT_PUBLIC_BUYMEACOFFEE_URL` (it is read at build time):
+`frontend/` is a static Next.js landing page. It is separate from the app and needs no API. The "Buy me a coffee" and download links come from `frontend/.env` (copy `.env.example`); they are read at build time and hidden when empty:
 
     cd frontend && npm install && npm run dev     # http://localhost:3015
