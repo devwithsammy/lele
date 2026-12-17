@@ -24,7 +24,7 @@ apps/web              Next.js app (static export): PC dashboard (/), pairing (/c
 packages/shared       Types, zod schemas, protocol events, and the chunked upload client used by browser and tests
 docs/                 architecture, networking, security, api, setup (incl. manual iPhone test plan)
 scripts/              firewall.ps1, start-background.ps1, stop.ps1
-frontend/, backend/   The earlier waitlist landing page and API (unchanged; see below)
+frontend/             Landing page (Next.js), separate from the app
 ```
 
 ## How it works, briefly
@@ -42,9 +42,8 @@ Honest limits (details in docs): default transport is plain HTTP on the LAN (opt
 - `npm run e2e`: 2 GiB upload over real HTTP using the same client code as the browser, interrupted halfway and resumed, SHA-256 identical, process memory flat (~330 MiB for client and server together, independent of file size).
 - Browser flow checked in Chrome with an iPhone-sized viewport (pair, approve, send, receive, save). **Not yet checked on a real iPhone**: run the plan in [docs/setup.md](docs/setup.md).
 
-## Waitlist site (earlier work)
+## Landing page
 
-`frontend/` (Next.js landing page) and `backend/` (Express + MongoDB signups) are the pre-launch waitlist. They are separate from the app and unchanged:
+`frontend/` is a static Next.js landing page. It is separate from the app and needs no API or environment variables:
 
-    cd backend && npm install && npm run dev      # http://localhost:4015
     cd frontend && npm install && npm run dev     # http://localhost:3015
