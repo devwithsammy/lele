@@ -4,6 +4,7 @@
   --slate: #3c4a6b;
   --mist: #e6f0ff;
   --sun: #ffc93c;
+  --coffee: #ffdd00; /* Buy Me a Coffee brand yellow */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,15 +19,17 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
 .button { display: inline-flex; align-items: center; gap: .6rem; background: var(--sun); color: var(--navy); font-weight: 700; text-decoration: none; padding: .9rem 1.5rem; border-radius: .7rem; }
 .button:hover { background: #ffd970; }
-.cup { width: 1.25em; height: 1.25em; flex: none; }
+.icon { width: 1.25em; height: 1.25em; flex: none; }
 
 /* Hero */
 .sky { background: var(--sky); color: #fff; overflow: hidden; }
 .bar { display: flex; align-items: center; justify-content: space-between; padding-block: 1.5rem; }
 .brand { display: flex; align-items: center; gap: .7rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
 .mark { width: 2.25rem; height: 2.25rem; }
-.coffee { display: inline-flex; align-items: center; gap: .5rem; color: #fff; font-weight: 600; text-decoration: none; font-size: 1.05rem; padding: .5rem 0; }
+.coffee { display: inline-flex; align-items: center; gap: .5rem; color: var(--coffee); font-weight: 700; text-decoration: none; font-size: 1.17rem; padding: .5rem 0; }
 .coffee:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
+footer .button { background: var(--coffee); color: #000; }
+footer .button:hover { background: #ffe94d; }
 .hero { display: grid; grid-template-columns: 1.75fr 1fr; gap: 2rem 3rem; align-items: end; padding-top: clamp(2rem, 5vw, 4rem); }
 h1 { font-size: clamp(2.6rem, 6.1vw, 5.2rem); white-space: pre-line; line-height: .94; letter-spacing: -.04em; }
 .pitch p { font-size: 1.2rem; margin-bottom: 1.6rem; }

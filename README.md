@@ -10,17 +10,18 @@ You need a Windows 10 or 11 PC with [Node.js](https://nodejs.org) 22.13 or newer
 
 ### From a terminal
 
-You also need [Git](https://git-scm.com) for the first command.
-
 ```powershell
+# No Git? Click Code > Download ZIP on this page, unzip it,
+# open a terminal in the unzipped folder, and skip to "npm install".
 git clone https://github.com/devwithsammy/lele.git
 cd lele
+
 npm install
 npm run build
 npm start
 ```
 
-Next time, run only `npm start` in the `lele` folder.
+Next time, run only `npm start` in the Lele folder.
 
 ### Without a terminal
 
