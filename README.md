@@ -6,17 +6,37 @@ Lele moves photos, videos and files between an iPhone and a Windows PC over your
 
 ## Download and run (Windows)
 
-You need a Windows 10 or 11 PC, an iPhone, and both on the same Wi-Fi or hotspot. Nothing to install on the iPhone.
+You need a Windows 10 or 11 PC with [Node.js](https://nodejs.org) 22.13 or newer (the LTS version is fine), an iPhone, and both on the same Wi-Fi or hotspot. Nothing to install on the iPhone.
 
-1. **Install Node.js** 22.13 or newer from [nodejs.org](https://nodejs.org) (the LTS version is fine). Skip this if you already have it.
-2. **Download Lele.** On this page, click the green **Code** button, then **Download ZIP**.
-3. **Unzip it.** Right-click the ZIP, choose **Extract All**, and open the extracted folder. Don't run Lele from inside the ZIP.
-4. **Double-click `Start Lele.cmd`.** The first start installs and builds Lele, so it needs internet and takes a few minutes. After that it starts quickly and works offline.
-5. If Windows Firewall asks about Node.js, allow it on **Private** networks.
+### From a terminal
+
+You also need [Git](https://git-scm.com) for the first command.
+
+```powershell
+git clone https://github.com/devwithsammy/lele.git
+cd lele
+npm install
+npm run build
+npm start
+```
+
+Next time, run only `npm start` in the `lele` folder.
+
+### Without a terminal
+
+1. **Download Lele.** On this page, click the green **Code** button, then **Download ZIP**.
+2. **Unzip it.** Right-click the ZIP, choose **Extract All**, and open the extracted folder. Don't run Lele from inside the ZIP.
+3. **Double-click `Start Lele.cmd`.** The first start installs and builds Lele, so it takes a few minutes. After that it starts quickly.
 
 Windows may warn you about a file downloaded from the internet. If it does, choose **More info**, then **Run anyway**.
 
-Lele opens at http://localhost:8765. Keep the black window open while you use it, and close it (or press `Ctrl+C`) to stop.
+### Create a desktop shortcut
+
+Right-click `Start Lele.cmd`, then choose **Send to > Desktop (create shortcut)**. On Windows 11, click **Show more options** first. If you move the Lele folder, make a new shortcut.
+
+### Once it's running
+
+Lele opens at http://localhost:8765. If Windows Firewall asks about Node.js, allow it on **Private** networks. Keep the terminal window open while you use Lele, and press `Ctrl+C` (or close the window) to stop. Internet is only needed for the first install.
 
 ### Send your first file
 
@@ -32,20 +52,6 @@ Phone can't connect? See [docs/setup.md](docs/setup.md).
 - **Use Lele only on networks you trust**, like your home Wi-Fi or your own hotspot. Transfers are not encrypted by default, so on public Wi-Fi (cafes, hotels, campuses) someone else could read your files. HTTPS is optional: see [docs/security.md](docs/security.md).
 - **Only click Allow for a phone you recognise.**
 - **Never put the app online** through ngrok, Cloudflare Tunnel or a hosted server. It is built for your own network only.
-
-### From a terminal
-
-```powershell
-git clone https://github.com/devwithsammy/lele.git
-cd lele
-npm install
-npm run build
-npm start
-```
-
-### Create a desktop shortcut
-
-Right-click `Start Lele.cmd`, then choose **Send to > Desktop (create shortcut)**. On Windows 11, click **Show more options** first. If you move the Lele folder, make a new shortcut.
 
 ## What's here
 
