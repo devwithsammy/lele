@@ -74,7 +74,7 @@ export function transferRoutes(app: FastifyInstance, ctx: AppContext): void {
     return present(who, ctx.transfers.get(row.id));
   });
 
-  app.put('/api/transfers/:id/chunks/:index', async (req) => {
+  app.put('/api/transfers/:id/chunks/:index', async (req, reply) => {
     const { who } = access(req, 'write');
     const { id, index } = chunkParamsSchema.parse(req.params);
     // The chunk hash is optional: browsers that stream file slices directly don't compute one, and the PC
@@ -109,6 +109,9 @@ export function transferRoutes(app: FastifyInstance, ctx: AppContext): void {
       throw err;
     }
     req.log.info({ transfer: id, chunk: index, ms: Date.now() - started, have: result.receivedChunks, of: result.chunkCount }, 'chunk saved');
+    // Close the connection after each chunk reply. iOS Safari otherwise can keep the reply to a large upload
+    // "loading" until the connection closes, so the phone never sees the acknowledgement and stalls.
+    reply.header('connection', 'close');
     // The phone only needs a short acknowledgement, not the full chunk list, after every chunk.
     return { id: result.id, index, receivedChunks: result.receivedChunks, chunkCount: result.chunkCount, who: who.role };
   });
