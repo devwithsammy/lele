@@ -9,7 +9,25 @@ import type { Sha256Fn } from './hash';
 /** Anything that can hand out byte ranges: a browser File, a Node file handle, a test buffer. */
 export interface ChunkSource {
   readonly size: number;
-  read(start: number, end: number): Promise<Uint8Array>;
+  /** `attempt` counts retries of this chunk (0 first), so a source can switch to a fallback reader. */
+  read(start: number, end: number, attempt?: number): Promise<Uint8Array>;
+  /**
+   * Optional: a payload for bytes [start, end) that the transport can send without this process reading it,
+   * such as a browser Blob slice (the browser streams it from disk). Used by `direct` uploads.
+   */
+  body?(start: number, end: number): unknown;
+}
+
+export interface SendChunkBodyArgs {
+  id: string;
+  index: number;
+  /** Whatever `ChunkSource.body` returned. */
+  body: unknown;
+  size: number;
+  /** Retries of this chunk so far (0 first), so a transport can switch method on retries. */
+  attempt: number;
+  onProgress: (loaded: number) => void;
+  signal: AbortSignal;
 }
 
 export interface SendChunkArgs {
@@ -26,6 +44,8 @@ export interface UploadTransport {
   declare(input: CreateTransferInput, signal: AbortSignal): Promise<TransferWithChunks>;
   status(id: string, signal: AbortSignal): Promise<TransferWithChunks>;
   sendChunk(args: SendChunkArgs): Promise<void>;
+  /** Sends a chunk the uploader did not read or hash; the receiver hashes it. Needed for `direct` uploads. */
+  sendChunkBody?(args: SendChunkBodyArgs): Promise<void>;
   complete(id: string, signal: AbortSignal): Promise<Transfer>;
 }
 
@@ -55,6 +75,15 @@ export interface UploadOptions {
   transferId?: string | null;
   concurrency?: number;
   maxAttempts?: number;
+  /**
+   * Send `source.body()` slices as they are, without reading or hashing them here. The receiver still
+   * hashes every chunk and the whole file. Use where hashing locally is slow (pure-JS SHA-256 on a phone).
+   */
+  direct?: boolean;
+  /** Diagnostic events (chunk sent, acknowledged, failed, retried). */
+  log?: (event: string, detail?: Record<string, string | number | boolean | null>) => void;
+  /** Longest a local step (reading a chunk from the file, hashing it) may take before it is retried. */
+  stepTimeoutMs?: number;
   signal?: AbortSignal;
   onProgress?: (p: UploadProgress) => void;
   /** Called once the server has assigned an id, so callers can cancel or resume by id. */
@@ -78,6 +107,29 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/**
+ * Rejects with a retryable error if `work` has not settled within `ms`. Mobile Safari can leave a
+ * Blob read pending forever; without this the upload would sit at the same byte count with no error.
+ */
+function withDeadline<T>(work: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new TransferHttpError(0, 'network', `${what} did not finish within ${Math.round(ms / 1000)} s.`)),
+      ms,
+    );
+    work.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (err: unknown) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 function backoff(attempt: number): number {
   const base = Math.min(8000, 500 * 2 ** attempt);
   return base / 2 + Math.random() * (base / 2);
@@ -95,10 +147,13 @@ export async function uploadFile(opts: UploadOptions): Promise<Transfer> {
     sha256,
     concurrency = CHUNKS_IN_FLIGHT,
     maxAttempts = 6,
+    stepTimeoutMs = 30_000,
     progressIntervalMs = 200,
     now = () => Date.now(),
   } = opts;
 
+  const direct = Boolean(opts.direct && source.body && transport.sendChunkBody);
+  const log = opts.log ?? (() => {});
   const controller = new AbortController();
   const outer = opts.signal;
   const forwardAbort = () => controller.abort(outer?.reason);
@@ -205,26 +260,49 @@ export async function uploadFile(opts: UploadOptions): Promise<Transfer> {
         const range = chunkRange(index, size, chunkSize);
         for (let attempt = 0; ; attempt++) {
           try {
-            const data = await source.read(range.start, range.end);
-            if (data.byteLength !== range.end - range.start) {
-              throw new TransferHttpError(0, 'bad_request', 'The file changed while it was being sent.');
+            const t0 = now();
+            log('chunk.send', { index, attempt, direct });
+            if (direct) {
+              const bytes = range.end - range.start;
+              inFlight.set(index, 0);
+              await transport.sendChunkBody!({
+                id: transfer.id,
+                index,
+                body: source.body!(range.start, range.end),
+                size: bytes,
+                attempt,
+                signal,
+                onProgress: (loaded) => {
+                  inFlight.set(index, Math.min(loaded, bytes));
+                  update();
+                },
+              });
+              inFlight.delete(index);
+              have.add(index);
+              confirmed += bytes;
+            } else {
+              const data = await withDeadline(source.read(range.start, range.end, attempt), stepTimeoutMs, `Reading chunk ${index + 1} from the file`);
+              if (data.byteLength !== range.end - range.start) {
+                throw new TransferHttpError(0, 'bad_request', 'The file changed while it was being sent.');
+              }
+              const hash = await withDeadline(sha256(data), stepTimeoutMs, `Checking chunk ${index + 1}`);
+              inFlight.set(index, 0);
+              await transport.sendChunk({
+                id: transfer.id,
+                index,
+                data,
+                sha256: hash,
+                signal,
+                onProgress: (loaded) => {
+                  inFlight.set(index, Math.min(loaded, data.byteLength));
+                  update();
+                },
+              });
+              inFlight.delete(index);
+              have.add(index);
+              confirmed += data.byteLength;
             }
-            const hash = await sha256(data);
-            inFlight.set(index, 0);
-            await transport.sendChunk({
-              id: transfer.id,
-              index,
-              data,
-              sha256: hash,
-              signal,
-              onProgress: (loaded) => {
-                inFlight.set(index, Math.min(loaded, data.byteLength));
-                update();
-              },
-            });
-            inFlight.delete(index);
-            have.add(index);
-            confirmed += data.byteLength;
+            log('chunk.ack', { index, ms: now() - t0 });
             update();
             break;
           } catch (err) {
@@ -232,6 +310,7 @@ export async function uploadFile(opts: UploadOptions): Promise<Transfer> {
             update();
             if (isAbortError(err) || signal.aborted) throw new TransferHttpError(0, 'aborted', 'aborted');
             const retryable = err instanceof TransferHttpError ? err.retryable : false;
+            log('chunk.error', { index, attempt, retryable, message: err instanceof Error ? err.message : String(err) });
             if (!retryable || attempt + 1 >= maxAttempts) throw err;
             progress.retries++;
             emit(true);

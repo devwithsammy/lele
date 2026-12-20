@@ -101,6 +101,10 @@ export const api = {
   reveal: (id: string) => request<{ ok: boolean }>(`/api/transfers/${id}/reveal`, { method: 'POST', body: {} }),
   ticket: (id: string) => request<{ url: string; expiresAt: number }>(`/api/files/${id}/ticket`, { method: 'POST', body: {} }),
 
+  /** Fire-and-forget diagnostic line for the PC's log. Never throws. */
+  diag: (event: string, detail?: Record<string, string | number | boolean | null>) =>
+    request<{ ok: boolean }>('/api/diag', { method: 'POST', body: { event, detail } }).catch(() => null),
+
   settings: () => request<Settings>('/api/settings'),
   updateSettings: (patch: SettingsPatch) => request<Settings>('/api/settings', { method: 'PATCH', body: patch }),
 };

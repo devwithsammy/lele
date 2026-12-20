@@ -77,8 +77,15 @@ export function transferRoutes(app: FastifyInstance, ctx: AppContext): void {
   app.put('/api/transfers/:id/chunks/:index', async (req) => {
     const { who } = access(req, 'write');
     const { id, index } = chunkParamsSchema.parse(req.params);
-    const hash = chunkHashSchema.safeParse(String(req.headers[CHUNK_HASH_HEADER] ?? '').toLowerCase());
-    if (!hash.success) throw badRequest(`Missing or invalid ${CHUNK_HASH_HEADER} header.`);
+    // The chunk hash is optional: browsers that stream file slices directly don't compute one, and the PC
+    // hashes every chunk as it is written either way. When a client does send one, it must match.
+    const rawHash = req.headers[CHUNK_HASH_HEADER];
+    let expectedSha256: string | null = null;
+    if (rawHash !== undefined) {
+      const hash = chunkHashSchema.safeParse(String(rawHash).toLowerCase());
+      if (!hash.success) throw badRequest(`Invalid ${CHUNK_HASH_HEADER} header.`);
+      expectedSha256 = hash.data;
+    }
     const len = req.headers['content-length'];
     const body = req.body as Readable | undefined;
     if (!body || typeof (body as Readable).pipe !== 'function') {
@@ -88,11 +95,20 @@ export function transferRoutes(app: FastifyInstance, ctx: AppContext): void {
     req.raw.once('close', () => {
       if (!req.raw.complete) aborted.abort();
     });
-    const result = await ctx.transfers.writeChunk(id, index, body, {
-      expectedSha256: hash.data,
-      contentLength: len === undefined ? null : Number(len),
-      signal: aborted.signal,
-    });
+    const started = Date.now();
+    req.log.info({ transfer: id, chunk: index, from: req.ip }, 'chunk receiving');
+    let result;
+    try {
+      result = await ctx.transfers.writeChunk(id, index, body, {
+        expectedSha256,
+        contentLength: len === undefined ? null : Number(len),
+        signal: aborted.signal,
+      });
+    } catch (err) {
+      req.log.warn({ transfer: id, chunk: index, ms: Date.now() - started, err: (err as Error).message }, 'chunk failed');
+      throw err;
+    }
+    req.log.info({ transfer: id, chunk: index, ms: Date.now() - started, have: result.receivedChunks, of: result.chunkCount }, 'chunk saved');
     // The phone only needs a short acknowledgement, not the full chunk list, after every chunk.
     return { id: result.id, index, receivedChunks: result.receivedChunks, chunkCount: result.chunkCount, who: who.role };
   });

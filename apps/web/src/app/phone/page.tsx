@@ -129,6 +129,22 @@ function PhoneApp({ creds }: { creds: DeviceCredentials }) {
   const currentFile = uploads.items.find((u) => u.status === 'uploading')?.file ?? null;
   const pcName = identity?.name ?? creds.pcName;
 
+  // Tell the PC's log when Safari hides or freezes the page mid-upload: iOS pauses background tabs.
+  useEffect(() => {
+    if (!sending) return;
+    const onVisibility = () => void api.diag('page.visibility', { state: document.visibilityState });
+    const onFreeze = () => void api.diag('page.freeze');
+    const onResume = () => void api.diag('page.resume');
+    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('freeze', onFreeze);
+    document.addEventListener('resume', onResume);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('freeze', onFreeze);
+      document.removeEventListener('resume', onResume);
+    };
+  }, [sending]);
+
   useEffect(() => {
     if (!sending) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();

@@ -203,7 +203,7 @@ export class TransferEngine {
     id: string,
     index: number,
     body: Readable,
-    opts: { expectedSha256: string; contentLength: number | null; signal?: AbortSignal },
+    opts: { expectedSha256: string | null; contentLength: number | null; signal?: AbortSignal },
   ): Promise<TransferWithChunks> {
     const row = this.mustGet(id);
     this.assertWritable(row);
@@ -251,7 +251,7 @@ export class TransferEngine {
       throw new AppError(400, 'length_mismatch', `Chunk ${index} was ${counter.bytes} bytes, expected ${expected}.`);
     }
     const actual = counter.hash.digest('hex');
-    if (actual !== opts.expectedSha256) {
+    if (opts.expectedSha256 !== null && actual !== opts.expectedSha256) {
       throw new AppError(422, 'hash_mismatch', `Chunk ${index} failed its SHA-256 check and was discarded. It will be re-sent.`);
     }
     const current = this.mustGet(id);

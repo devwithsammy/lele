@@ -43,7 +43,7 @@ let sha256: ReturnType<typeof pickSha256> | null = null;
 
 function describe(err: unknown): string {
   if (err instanceof TransferHttpError) {
-    if (err.code === 'network') return 'Connection to the PC lost. Tap retry; finished chunks are kept.';
+    if (err.code === 'network') return `${err.message} Tap retry; finished chunks are kept.`;
     return err.message;
   }
   return err instanceof Error ? err.message : 'Upload failed.';
@@ -66,6 +66,19 @@ export const useUploads = create<UploadsState>((set, get) => {
     const ac = new AbortController();
     controllers.set(id, ac);
     patch(id, { status: 'uploading', error: null, startedAt: u.startedAt ?? Date.now() });
+    void api.diag('upload.start', { file: u.name, size: u.size, type: u.mimeType, resume: Boolean(u.transferId) });
+    // Heartbeat: if these stop in the PC's log, Safari froze or reloaded the page; if they continue, it is alive.
+    let last: UploadProgress | null = null;
+    const heartbeat = setInterval(() => {
+      void api.diag('upload.heartbeat', {
+        file: u.name,
+        phase: last?.phase ?? null,
+        chunksDone: last?.chunksDone ?? null,
+        bytesSent: last?.bytesSent ?? null,
+        retries: last?.retries ?? null,
+        visible: document.visibilityState,
+      });
+    }, 10_000);
     try {
       const result = await uploadFile({
         source: fileSource(u.file),
@@ -77,11 +90,20 @@ export const useUploads = create<UploadsState>((set, get) => {
         },
         transport: browserTransport,
         sha256,
+        // Let Safari stream each slice straight from the file: no reading or hashing on the phone's main
+        // thread (pure-JS SHA-256 ran at ~2 MB/s on an iPhone and stalled uploads). The PC hashes every chunk.
+        direct: true,
+        // First chunks and every error only, so large files don't flood the PC's log.
+        log: (event, detail) => {
+          if (event === 'chunk.error' || Number(detail?.index ?? 0) < 6) void api.diag(event, { file: u.name, ...detail });
+        },
         transferId: u.transferId,
         signal: ac.signal,
         onDeclared: (t) => patch(id, { transferId: t.id }),
-        onProgress: (progress) =>
-          patch(id, { progress, status: progress.phase === 'verifying' ? 'verifying' : 'uploading' }),
+        onProgress: (progress) => {
+          last = progress;
+          patch(id, { progress, status: progress.phase === 'verifying' ? 'verifying' : 'uploading' });
+        },
       });
       patch(id, { status: result.status === 'failed' ? 'failed' : 'done', result, error: result.error, completedAt: Date.now() });
     } catch (err) {
@@ -90,8 +112,10 @@ export const useUploads = create<UploadsState>((set, get) => {
       } else {
         const network = err instanceof TransferHttpError && (err.code === 'network' || err.status >= 500 || err.status === 429);
         patch(id, { status: 'failed', error: describe(err), autoResume: network });
+        void api.diag('upload.failed', { file: u.name, message: describe(err) });
       }
     } finally {
+      clearInterval(heartbeat);
       controllers.delete(id);
       pump();
     }
