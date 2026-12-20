@@ -101,7 +101,7 @@ export function HostDashboard() {
           </Notice>
         )}
         {socket === 'offline' && (
-          <Notice tone="warn">Reconnecting to the Lele server… If you stopped it, start it again with the Start Lele shortcut or <code>npm start</code>.</Notice>
+          <Notice tone="warn">Reconnecting to the Lele server… If you stopped it, open Lele again from the Start menu, or run <code>npm start</code>.</Notice>
         )}
         {settings && !settings.acceptIncoming && (
           <Notice tone="accent" action={<Button size="sm" onClick={() => api.updateSettings({ acceptIncoming: true }).then((s) => qc.setQueryData(keys.settings, s))}>Turn on</Button>}>

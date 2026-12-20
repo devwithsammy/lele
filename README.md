@@ -62,6 +62,7 @@ apps/web              Next.js app (static export): PC dashboard (/), pairing (/c
 packages/shared       Types, zod schemas, protocol events, and the chunked upload client used by browser and tests
 docs/                 architecture, networking, security, api, setup (incl. manual iPhone test plan)
 scripts/              firewall.ps1, start-background.ps1, stop.ps1
+installer/            Builds Lele-Setup.exe, the Windows installer
 frontend/             Landing page (Next.js), separate from the app
 ```
 
@@ -79,6 +80,18 @@ Honest limits (details in docs): default transport is plain HTTP on the LAN (opt
 - `npm test`: 70 tests across shared and server: pairing and expiry, token handling, rate limits, authorization, chunk hashing and length checks, path traversal and reserved names, duplicate names, cancellation, resume, restart recovery, on-disk corruption detection, downloads with Range, WebSocket auth and presence, a socket cut mid-chunk.
 - `npm run e2e`: 2 GiB upload over real HTTP using the same client code as the browser, interrupted halfway and resumed, SHA-256 identical, process memory flat (~330 MiB for client and server together, independent of file size).
 - Browser flow checked in Chrome with an iPhone-sized viewport (pair, approve, send, receive, save). **Not yet checked on a real iPhone**: run the plan in [docs/setup.md](docs/setup.md).
+
+## Build the Windows installer
+
+`Lele-Setup.exe` includes Node.js, so users don't need to install anything else. To build it on Windows:
+
+```powershell
+winget install NSIS.NSIS
+npm install
+npm run installer      # creates release\Lele-Setup.exe
+```
+
+The version comes from `package.json`. Installing over an older version updates it and keeps settings and paired phones. The installer is not code-signed, so Windows SmartScreen warns about an unknown publisher.
 
 ## Landing page
 

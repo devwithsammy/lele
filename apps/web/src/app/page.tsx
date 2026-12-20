@@ -48,7 +48,7 @@ export default function HostPage() {
       {state === 'down' ? (
         <Card className="mt-6 max-w-sm p-6 text-center text-sm text-ink-2">
           <p className="font-medium text-ink">Cannot reach the Lele server.</p>
-          <p className="mt-1">Start it on this PC (double-click “Start Lele” or run <code>npm start</code>), then reload.</p>
+          <p className="mt-1">Open Lele on this PC from the Start menu, or run <code>npm start</code>, then reload.</p>
           <Button className="mt-4" onClick={() => window.location.reload()}>
             Reload
           </Button>

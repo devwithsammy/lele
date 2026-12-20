@@ -15,9 +15,13 @@
     "dev": "npm run dev -w @lele/windows-server",
     "dev:web": "npm run dev -w @lele/web",
     "build": "npm run build -w @lele/web && npm run build -w @lele/windows-server",
+    "installer": "npm run build -w @lele/web && node installer/build.mjs",
     "start": "npm run start -w @lele/windows-server",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e -w @lele/windows-server"
+  },
+  "devDependencies": {
+    "resedit": "^3.1.1"
   }
 }
